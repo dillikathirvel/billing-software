@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Delivery Challan Management System</title>
+  <!-- Google Fonts for Modern Business UI & Monospaced Receipts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/print.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- ================= Sidebar Navigation ================= -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-icon">📦</div>
+        <div class="brand-text">
+          <h1>Challan System</h1>
+          <p>Local Offline Logistics</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Main Menu</div>
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">📊</span>
+          <span class="nav-text">Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="new-challan">
+          <span class="nav-icon">📝</span>
+          <span class="nav-text">New Challan</span>
+        </button>
+        <button class="nav-item" data-view="existing-challans">
+          <span class="nav-icon">📑</span>
+          <span class="nav-text">View Challans</span>
+        </button>
+
+        <div class="nav-section-title">Masters & Records</div>
+        <button class="nav-item" data-view="parties">
+          <span class="nav-icon">🏢</span>
+          <span class="nav-text">Parties</span>
+        </button>
+        <button class="nav-item" data-view="transport">
+          <span class="nav-icon">🚚</span>
+          <span class="nav-text">Transport Master</span>
+        </button>
+
+        <div class="nav-section-title">Data & Config</div>
+        <button class="nav-item" data-view="excel-backup">
+          <span class="nav-icon">📊</span>
+          <span class="nav-text">Excel & Backup</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <span class="nav-icon">⚙️</span>
+          <span class="nav-text">Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="badge-offline">Local SQLite</span>
+        <span id="current-clock" style="font-family: var(--font-mono); font-size: 11px;">--:--</span>
+      </div>
+    </aside>
+
+    <!-- ================= Main Workspace ================= -->
+    <main class="main-wrapper">
+      <!-- Top Bar -->
+      <header class="top-bar">
+        <div class="top-title">
+          <h2 id="page-title">Dashboard Overview</h2>
+        </div>
+        <div class="top-actions">
+          <button class="btn btn-primary btn-sm" id="btn-quick-new-challan">
+            <span>+</span> New Challan
+          </button>
+          <button class="btn btn-secondary btn-sm" id="btn-quick-export-excel">
+            <span>📥</span> Export Excel
+          </button>
+        </div>
+      </header>
+
+      <!-- Content Canvas -->
+      <div class="content-body">
+
+        <!-- ================= View 1: Dashboard ================= -->
+        <section id="view-dashboard" class="view-panel active">
+          <!-- Stats Grid -->
+          <div class="stats-grid">
+            <div class="stat-card stat-blue">
+              <div class="stat-info">
+                <p>Total Challans</p>
+                <h2 id="dash-total-challans">0</h2>
+              </div>
+              <div class="stat-icon">📑</div>
+            </div>
+
+            <div class="stat-card stat-green">
+              <div class="stat-info">
+                <p>Today's Challans</p>
+                <h2 id="dash-today-count">0</h2>
+              </div>
+              <div class="stat-icon">📅</div>
+            </div>
+
+            <div class="stat-card stat-purple">
+              <div class="stat-info">
+                <p>Outgoing Slips</p>
+                <h2 id="dash-outgoing-count">0</h2>
+              </div>
+              <div class="stat-icon">📤</div>
+            </div>
+
+            <div class="stat-card stat-orange">
+              <div class="stat-info">
+                <p>Incoming Slips</p>
+                <h2 id="dash-incoming-count">0</h2>
+              </div>
+              <div class="stat-icon">📥</div>
+            </div>
+          </div>
+
+          <!-- Summary Bar -->
+          <div class="card" style="margin-bottom: 20px;">
+            <div class="card-body" style="padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+              <div>
+                <span style="font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Total Volume Handled:</span>
+                <span id="dash-total-volume" style="font-size: 18px; font-weight: 800; font-family: var(--font-mono); margin-left: 8px; color: var(--primary);">0.000 MT</span>
+              </div>
+              <div>
+                <span style="font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Total Billing Value:</span>
+                <span id="dash-total-amount" style="font-size: 18px; font-weight: 800; font-family: var(--font-mono); margin-left: 8px; color: var(--success);">₹ 0.00</span>
+              </div>
+              <div>
+                <span style="font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Payment Status:</span>
+                <span id="dash-paid-count" class="badge badge-paid" style="margin-left: 6px;">0 Paid</span>
+                <span id="dash-unpaid-count" class="badge badge-unpaid" style="margin-left: 4px;">0 Unpaid</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Challans Table -->
+          <div class="card">
+            <div class="card-header">
+              <h3><span>🕒</span> Recent Challans</h3>
+              <button class="btn btn-secondary btn-sm" id="btn-view-all-challans">View All Challans &rarr;</button>
+            </div>
+            <div class="table-responsive">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Ref No</th>
+                    <th>Date & Time</th>
+                    <th>Type</th>
+                    <th>Party</th>
+                    <th>Truck No</th>
+                    <th>Item</th>
+                    <th style="text-align: right;">Net Qty</th>
+                    <th style="text-align: right;">Total Amount</th>
+                    <th>Status</th>
+                    <th style="text-align: center;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-recent-table-body">
+                  <tr>
+                    <td colspan="10" style="text-align: center; color: var(--text-muted); padding: 24px;">Loading recent challans...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= View 2: New / Edit Challan Form ================= -->
+        <section id="view-new-challan" class="view-panel">
+          <div class="challan-form-container">
+            <!-- Left Side: Form Details -->
+            <div class="challan-form-card">
+              <form id="challan-form" autocomplete="off">
+                <input type="hidden" id="form-challan-id" value="">
+
+                <!-- Section A: Header & Reference -->
+                <div class="form-section">
+                  <div class="ref-header-strip">
+                    <div>
+                      <div style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Document Heading</div>
+                      <div id="display-doc-heading" style="font-size: 16px; font-weight: 800; letter-spacing: 0.5px;">DELIVERY CHALLAN</div>
+                    </div>
+
+                    <div style="text-align: right;">
+                      <div style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">DC / Ref Number</div>
+                      <div id="form-ref-code-display" class="ref-badge">DC-0001</div>
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="col-6">
+                      <div class="form-group">
+                        <label class="form-label required" for="form-date-time">Date and Time (DD-MM-YYYY HH:MM am/pm)</label>
+                        <div style="display: flex; gap: 8px;">
+                          <input type="text" id="form-date-time" class="form-control" required placeholder="e.g. 27-10-2026 11:27 am">
+                          <button type="button" class="btn btn-secondary btn-icon" id="btn-now-time" title="Set to current date & time">🕒</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="col-6">
+                      <div class="form-group">
+                        <label class="form-label required">Challan Type</label>
+                        <div class="type-toggle" style="width: 100%; display: flex;">
+                          <button type="button" class="type-toggle-btn active" id="btn-type-outgoing" style="flex: 1;">Outgoing Slip</button>
+                          <button type="button" class="type-toggle-btn" id="btn-type-incoming" style="flex: 1;">Incoming Slip</button>
+                        </div>
+                        <input type="hidden" id="form-challan-type" value="Outgoing Slip">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Section B: Party Details -->
+                <div class="form-section">
+                  <div class="form-section-title">Party Details</div>
+                  <div class="form-group">
+                    <label class="form-label required" for="form-party-name">Party Name</label>
+                    <div style="display: flex; gap: 8px;">
+                      <input type="text" id="form-party-name" class="form-control" list="party-datalist" required placeholder="Select existing party or type a new party name...">
+                      <datalist id="party-datalist"></datalist>
+                      <button type="button" class="btn btn-secondary btn-sm" id="btn-add-party-modal" title="Add party to master">+ Master</button>
+                    </div>
+                    <div class="form-hint">Typing a new party name will automatically register it to the master list.</div>
+                  </div>
+                </div>
+
+                <!-- Section C: Loading & Unloading -->
+                <div class="form-section">
+                  <div class="form-section-title">Loading & Unloading Locations</div>
+                  <div class="row">
+                    <div class="col-6">
+                      <div class="form-group">
+                        <label class="form-label" for="form-loading-location">Loading Location</label>
+                        <input type="text" id="form-loading-location" class="form-control" list="loading-datalist" placeholder="e.g. Quarry Unit - 1, Sankari">
+                        <datalist id="loading-datalist"></datalist>
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <div class="form-group">
+                        <label class="form-label" for="form-unloading-location">Unloading Location</label>
+                        <input type="text" id="form-unloading-location" class="form-control" list="unloading-datalist" placeholder="e.g. Metro Site, Coimbatore">
+                        <datalist id="unloading-datalist"></datalist>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Section D: Transport & Truck -->
+                <div class="form-section">
+                  <div class="form-section-title">Transport Details</div>
+                  <div class="row">
+                    <div class="col-6">
+                      <div class="form-group">
+                        <label class="form-label" for="form-transport-name">Transport Name</label>
+                        <input type="text" id="form-transport-name" class="form-control" list="transport-datalist" placeholder="Select or type transporter...">
+                        <datalist id="transport-datalist"></datalist>
+                      </div>
+                    </div>
+
+                    <div class="col-6">
+                      <div class="form-group">
+                        <label class="form-label required">Truck Number</label>
+                        <div class="truck-box-group">
+                          <input type="text" id="truck-box-state" class="form-control truck-box" maxlength="2" placeholder="TN" title="State code (e.g. TN)">
+                          <input type="text" id="truck-box-rto" class="form-control truck-box" maxlength="2" placeholder="20" title="RTO/District code (e.g. 20)">
+                          <input type="text" id="truck-box-series" class="form-control truck-box" maxlength="3" placeholder="DL" title="Letter series (e.g. DL)">
+                          <input type="text" id="truck-box-number" class="form-control truck-box" maxlength="4" placeholder="6717" title="Vehicle number (e.g. 6717)">
+                        </div>
+                        <div class="truck-preview-badge">
+                          <span>Combined:</span>
+                          <span id="truck-combined-preview">TN 20 DL 6717</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Section E: Item & Quantity -->
+                <div class="form-section">
+                  <div class="form-section-title">Item & Weight Details</div>
+                  <div class="row">
+                    <div class="col-6">
+                      <div class="form-group">
+                        <label class="form-label required" for="form-item-name">Item Name</label>
+                        <input type="text" id="form-item-name" class="form-control" list="item-datalist" required placeholder="Select or type item...">
+                        <datalist id="item-datalist"></datalist>
+                      </div>
+                    </div>
+
+                    <div class="col-6">
+                      <div class="form-group">
+                        <label class="form-label" for="form-qty-unit">Quantity Unit</label>
+                        <input type="text" id="form-qty-unit" class="form-control" value="MT" placeholder="MT">
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="col-4">
+                      <div class="form-group">
+                        <label class="form-label required" for="form-empty-qty">Empty Qty (Tare)</label>
+                        <input type="number" step="0.001" min="0" id="form-empty-qty" class="form-control input-number" placeholder="0.000" value="0.000">
+                      </div>
+                    </div>
+
+                    <div class="col-4">
+                      <div class="form-group">
+                        <label class="form-label required" for="form-full-qty">Full Qty (Gross)</label>
+                        <input type="number" step="0.001" min="0" id="form-full-qty" class="form-control input-number" placeholder="0.000" required>
+                      </div>
+                    </div>
+
+                    <div class="col-4">
+                      <div class="form-group">
+                        <label class="form-label" for="form-net-qty">Net Qty (Auto)</label>
+                        <input type="number" step="0.001" id="form-net-qty" class="form-control input-number" readonly style="background-color: #eff6ff; font-weight: 700; color: #1d4ed8;" value="0.000">
+                      </div>
+                    </div>
+                  </div>
+                  <div id="qty-validation-warning" class="form-hint error" style="display: none;">Warning: Empty Qty cannot be greater than Full Qty.</div>
+                </div>
+
+                <!-- Section F: Price & Totals -->
+                <div class="form-section">
+                  <div class="form-section-title">Price & Totals</div>
+                  <div class="row">
+                    <div class="col-4">
+                      <div class="form-group">
+                        <label class="form-label required" for="form-unit-price">Unit Price (₹)</label>
+                        <input type="number" step="0.01" min="0" id="form-unit-price" class="form-control input-number" placeholder="0.00" value="0.00">
+                      </div>
+                    </div>
+
+                    <div class="col-4">
+                      <div class="form-group">
+                        <label class="form-label" for="form-subtotal">Subtotal (₹)</label>
+                        <input type="number" step="0.01" id="form-subtotal" class="form-control input-number" readonly value="0.00">
+                      </div>
+                    </div>
+
+                    <div class="col-4">
+                      <div class="form-group">
+                        <label class="form-label" for="form-adjustment">Adjustment / Rounding (+/-)</label>
+                        <input type="number" step="0.01" id="form-adjustment" class="form-control input-number" value="0.00">
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Total Highlight Box -->
+                  <div class="calc-summary-card">
+                    <div class="calc-row">
+                      <span>Formula: Net Qty (<span id="calc-net-display">0.000</span> MT) × Unit Price (₹ <span id="calc-price-display">0.00</span>)</span>
+                      <span>₹ <span id="calc-subtotal-display">0.00</span></span>
+                    </div>
+                    <div class="calc-row">
+                      <span>Adjustment / Rounding:</span>
+                      <span>₹ <span id="calc-adj-display">0.00</span></span>
+                    </div>
+                    <div class="calc-row total-row">
+                      <span>FINAL PAYABLE AMOUNT:</span>
+                      <span class="calc-val">₹ <span id="calc-total-display">0.00</span></span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Section G: Payment & Notes -->
+                <div class="form-section">
+                  <div class="form-section-title">Payment & Reference</div>
+                  <div class="row">
+                    <div class="col-4">
+                      <div class="form-group">
+                        <label class="form-label" for="form-payment-mode">Payment Mode</label>
+                        <select id="form-payment-mode" class="form-control">
+                          <option value="Cash">Cash</option>
+                          <option value="UPI / GPay">UPI / GPay</option>
+                          <option value="Bank Transfer">Bank Transfer</option>
+                          <option value="Credit">Credit</option>
+                          <option value="Other">Other</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="col-4">
+                      <div class="form-group">
+                        <label class="form-label" for="form-payment-status">Payment Status</label>
+                        <select id="form-payment-status" class="form-control">
+                          <option value="Paid">Paid</option>
+                          <option value="Unpaid" selected>Unpaid</option>
+                          <option value="Partially Paid">Partially Paid</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="col-4">
+                      <div class="form-group">
+                        <label class="form-label" for="form-payment-ref">Payment Reference / Txn No</label>
+                        <input type="text" id="form-payment-ref" class="form-control" placeholder="e.g. UPI Ref / Cash Memo">
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="form-notes">Notes / Special Remarks</label>
+                    <textarea id="form-notes" class="form-control" rows="2" placeholder="Driver name, weighbridge receipt remarks, special delivery instructions..."></textarea>
+                  </div>
+                </div>
+
+                <!-- Form Action Buttons -->
+                <div class="card-footer" style="gap: 10px; flex-wrap: wrap;">
+                  <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn btn-secondary" id="btn-form-new">New Challan</button>
+                    <button type="button" class="btn btn-secondary" id="btn-form-clear">Clear Form</button>
+                    <button type="button" class="btn btn-secondary" id="btn-form-cancel">Cancel</button>
+                  </div>
+
+                  <div style="display: flex; gap: 10px;">
+                    <button type="button" class="btn btn-secondary" id="btn-form-preview">
+                      <span>👁️</span> Print Preview
+                    </button>
+                    <button type="submit" class="btn btn-primary btn-lg" id="btn-form-save">
+                      <span>💾</span> Save Challan
+                    </button>
+                    <button type="button" class="btn btn-success btn-lg" id="btn-form-save-print">
+                      <span>🖨️</span> Save and Print
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <!-- Right Side: Live Receipt Slip Preview -->
+            <div class="preview-pane-sticky">
+              <div class="card" style="margin-bottom: 12px;">
+                <div class="card-header" style="padding: 10px 16px;">
+                  <h3 style="font-size: 13px;"><span>🖨️</span> Receipt Live Preview</h3>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-live-print-trigger">Print</button>
+                </div>
+              </div>
+
+              <!-- Receipt Slip Box -->
+              <div class="preview-container" id="live-receipt-box">
+                <!-- Circular PAID Stamp (shows if Paid) -->
+                <div id="live-stamp-paid" class="paid-stamp" style="display: none;">
+                  <span>★ VERIFIED ★</span>
+                  PAID
+                  <span id="live-stamp-date">27-10-2026</span>
+                </div>
+
+                <div class="receipt-title" id="live-rec-heading">DELIVERY CHALLAN</div>
+                <div class="receipt-company" id="live-rec-company">
+                  SRI BALAJI TRANSPORT & LOGISTICS<br>
+                  <span style="font-size: 10px;">Ph: +91 98420 12345</span>
+                </div>
+
+                <div class="receipt-meta">
+                  <span id="live-rec-date">27-10-2026 11:27 am</span>
+                  <span id="live-rec-ref" style="font-weight: 800;">DC-0001</span>
+                </div>
+
+                <div style="text-align: center; font-weight: 700; margin-bottom: 6px; font-size: 11px;" id="live-rec-type">
+                  [ OUTGOING SLIP ]
+                </div>
+
+                <div class="receipt-line">
+                  <span class="receipt-label">Party:</span>
+                  <span class="receipt-val" id="live-rec-party">-</span>
+                </div>
+                <div class="receipt-line">
+                  <span class="receipt-label">Loading:</span>
+                  <span class="receipt-val" id="live-rec-loading">-</span>
+                </div>
+                <div class="receipt-line">
+                  <span class="receipt-label">Unloading:</span>
+                  <span class="receipt-val" id="live-rec-unloading">-</span>
+                </div>
+                <div class="receipt-line">
+                  <span class="receipt-label">Transport:</span>
+                  <span class="receipt-val" id="live-rec-transport">-</span>
+                </div>
+                <div class="receipt-line">
+                  <span class="receipt-label">Truck No:</span>
+                  <span class="receipt-val" id="live-rec-truck" style="font-weight: 800;">-</span>
+                </div>
+                <div class="receipt-line">
+                  <span class="receipt-label">Item:</span>
+                  <span class="receipt-val" id="live-rec-item">-</span>
+                </div>
+
+                <div class="receipt-divider"></div>
+
+                <div class="receipt-line">
+                  <span class="receipt-label">Empty Qty:</span>
+                  <span class="receipt-val"><span id="live-rec-empty">0.000</span> <span class="live-rec-unit">MT</span></span>
+                </div>
+                <div class="receipt-line">
+                  <span class="receipt-label">Full Qty:</span>
+                  <span class="receipt-val"><span id="live-rec-full">0.000</span> <span class="live-rec-unit">MT</span></span>
+                </div>
+                <div class="receipt-line" style="font-weight: 800;">
+                  <span class="receipt-label" style="font-weight: 800;">Net Qty:</span>
+                  <span class="receipt-val"><span id="live-rec-net">0.000</span> <span class="live-rec-unit">MT</span></span>
+                </div>
+                <div class="receipt-line">
+                  <span class="receipt-label">Unit Price:</span>
+                  <span class="receipt-val">₹ <span id="live-rec-price">0.00</span></span>
+                </div>
+                <div class="receipt-line">
+                  <span class="receipt-label">Subtotal:</span>
+                  <span class="receipt-val">₹ <span id="live-rec-subtotal">0.00</span></span>
+                </div>
+
+                <div class="receipt-total-highlight">
+                  <span>TOTAL:</span>
+                  <span>₹ <span id="live-rec-total">0.00</span></span>
+                </div>
+
+                <div class="receipt-line" style="margin-top: 6px;">
+                  <span class="receipt-label">Payment Mode:</span>
+                  <span class="receipt-val" id="live-rec-paymode">Cash</span>
+                </div>
+                <div class="receipt-line">
+                  <span class="receipt-label">Payment Status:</span>
+                  <span class="receipt-val" id="live-rec-paystatus">Unpaid</span>
+                </div>
+
+                <div class="receipt-divider double"></div>
+
+                <div style="display: flex; justify-content: space-between; margin-top: 25px; font-size: 10px;">
+                  <div style="border-top: 1px dotted #000; width: 45%; text-align: center; padding-top: 3px;">Driver Signature</div>
+                  <div style="border-top: 1px dotted #000; width: 45%; text-align: center; padding-top: 3px;">Authorized Signatory</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= View 3: View Existing Challans ================= -->
+        <section id="view-existing-challans" class="view-panel">
+          <div class="card">
+            <!-- Filter Bar -->
+            <div class="card-header" style="flex-wrap: wrap; gap: 12px; padding: 14px 20px;">
+              <div style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 260px;">
+                <input type="text" id="filter-search" class="form-control" placeholder="Search by Ref No, Party, Truck, Item...">
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;">Type:</span>
+                  <select id="filter-type" class="form-control" style="width: 140px;">
+                    <option value="all">All Types</option>
+                    <option value="Outgoing Slip">Outgoing Slip</option>
+                    <option value="Incoming Slip">Incoming Slip</option>
+                  </select>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;">Status:</span>
+                  <select id="filter-status" class="form-control" style="width: 130px;">
+                    <option value="all">All Status</option>
+                    <option value="Paid">Paid</option>
+                    <option value="Unpaid">Unpaid</option>
+                    <option value="Partially Paid">Partially Paid</option>
+                  </select>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;">From:</span>
+                  <input type="date" id="filter-from-date" class="form-control" style="width: 135px;">
+                  <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;">To:</span>
+                  <input type="date" id="filter-to-date" class="form-control" style="width: 135px;">
+                </div>
+
+                <button class="btn btn-secondary btn-sm" id="btn-filter-reset">Reset</button>
+                <button class="btn btn-primary btn-sm" id="btn-export-filtered">Export Excel</button>
+              </div>
+            </div>
+
+            <!-- Table of Challans -->
+            <div class="table-responsive">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>DC / Ref No</th>
+                    <th>Date & Time</th>
+                    <th>Type</th>
+                    <th>Party Name</th>
+                    <th>Truck No</th>
+                    <th>Item</th>
+                    <th style="text-align: right;">Net Qty</th>
+                    <th style="text-align: right;">Total Amount</th>
+                    <th>Payment</th>
+                    <th style="text-align: center;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="existing-challans-tbody">
+                  <tr>
+                    <td colspan="10" style="text-align: center; color: var(--text-muted); padding: 30px;">Loading records...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card-footer">
+              <span id="challan-list-counter" style="font-size: 13px; color: var(--text-muted); font-weight: 500;">Showing 0 challans</span>
+              <button class="btn btn-primary btn-sm" id="btn-new-challan-from-list">+ Create New Challan</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= View 4: Parties Master ================= -->
+        <section id="view-parties" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <h3><span>🏢</span> Parties Master List</h3>
+              <button class="btn btn-primary btn-sm" id="btn-open-add-party-modal">+ Add New Party</button>
+            </div>
+            <div class="table-responsive">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Party Name</th>
+                    <th>Phone</th>
+                    <th>Address</th>
+                    <th>GSTIN</th>
+                    <th style="text-align: center;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="parties-tbody">
+                  <tr><td colspan="6" style="text-align: center; padding: 24px;">Loading parties...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= View 5: Transport Management ================= -->
+        <section id="view-transport" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <h3><span>🚚</span> Transporters Master List</h3>
+              <button class="btn btn-primary btn-sm" id="btn-open-add-trans-modal">+ Add New Transporter</button>
+            </div>
+            <div class="table-responsive">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Transporter Name</th>
+                    <th>Contact Person</th>
+                    <th>Phone</th>
+                    <th style="text-align: center;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="transporters-tbody">
+                  <tr><td colspan="5" style="text-align: center; padding: 24px;">Loading transporters...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= View 6: Excel Export / Backup ================= -->
+        <section id="view-excel-backup" class="view-panel">
+          <div class="row">
+            <!-- Left: Excel Export & Download -->
+            <div class="col-6">
+              <div class="card">
+                <div class="card-header">
+                  <h3><span>📊</span> Excel Export & Reports</h3>
+                </div>
+                <div class="card-body">
+                  <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 18px;">
+                    Export all delivery challans, parties, transporters, items, and settings into a comprehensive multi-sheet Excel (.xlsx) workbook.
+                  </p>
+
+                  <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <button class="btn btn-success btn-lg" id="btn-export-full-excel">
+                      <span>📥</span> Download Full Excel Backup (.xlsx)
+                    </button>
+
+                    <button class="btn btn-secondary" id="btn-download-import-template">
+                      <span>📄</span> Download Excel Import Template
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SQLite Direct Backup -->
+              <div class="card">
+                <div class="card-header">
+                  <h3><span>🗄️</span> SQLite Database File Backup</h3>
+                </div>
+                <div class="card-body">
+                  <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px;">
+                    SQLite is your primary source of truth. You can download the live <code>challans.db</code> file directly for offline safekeeping or migrating to another Windows computer.
+                  </p>
+                  <button class="btn btn-primary" id="btn-download-sqlite-db">
+                    <span>💾</span> Download SQLite Database (.db)
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Excel Import & Restore Wizard -->
+            <div class="col-6">
+              <div class="card">
+                <div class="card-header">
+                  <h3><span>📤</span> Import Challans from Excel</h3>
+                </div>
+                <div class="card-body">
+                  <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 14px;">
+                    Upload an Excel (.xlsx) sheet containing challans. The system validates required fields, dates, numeric calculations, and duplicate reference numbers before saving.
+                  </p>
+
+                  <div class="form-group">
+                    <label class="form-label required" for="excel-file-input">Select Excel File (.xlsx)</label>
+                    <input type="file" id="excel-file-input" class="form-control" accept=".xlsx, .xls">
+                  </div>
+
+                  <button class="btn btn-primary" id="btn-upload-excel-preview">
+                    <span>🔍</span> Inspect & Preview Import
+                  </button>
+                </div>
+              </div>
+
+              <!-- SQLite Database Restore -->
+              <div class="card">
+                <div class="card-header">
+                  <h3><span>⚠️</span> Restore Database from Backup</h3>
+                </div>
+                <div class="card-body">
+                  <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 14px;">
+                    Restore an entire SQLite database (.db). A safety snapshot of your current database will be preserved automatically before replacement.
+                  </p>
+
+                  <div class="form-group">
+                    <label class="form-label" for="sqlite-file-input">Select SQLite .db File</label>
+                    <input type="file" id="sqlite-file-input" class="form-control" accept=".db, .sqlite">
+                  </div>
+
+                  <button class="btn btn-outline-danger" id="btn-restore-sqlite-db">
+                    <span>🔄</span> Restore Database File
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= View 7: Settings ================= -->
+        <section id="view-settings" class="view-panel">
+          <div class="card" style="max-width: 800px; margin: 0 auto;">
+            <div class="card-header">
+              <h3><span>⚙️</span> System Preferences & Company Profile</h3>
+            </div>
+            <div class="card-body">
+              <form id="settings-form">
+                <div class="form-section-title">Company Profile (Printed on Receipt)</div>
+                <div class="row">
+                  <div class="col-6">
+                    <div class="form-group">
+                      <label class="form-label required" for="set-company-name">Company Name</label>
+                      <input type="text" id="set-company-name" class="form-control" required>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="form-group">
+                      <label class="form-label" for="set-company-phone">Phone Number</label>
+                      <input type="text" id="set-company-phone" class="form-control">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-6">
+                    <div class="form-group">
+                      <label class="form-label" for="set-company-address">Company Address</label>
+                      <input type="text" id="set-company-address" class="form-control">
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="form-group">
+                      <label class="form-label" for="set-company-gstin">GSTIN</label>
+                      <input type="text" id="set-company-gstin" class="form-control">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-section-title" style="margin-top: 20px;">Receipt & Numbering Preferences</div>
+                <div class="row">
+                  <div class="col-6">
+                    <div class="form-group">
+                      <label class="form-label required" for="set-doc-heading">Document Heading</label>
+                      <input type="text" id="set-doc-heading" class="form-control" value="DELIVERY CHALLAN" required>
+                    </div>
+                  </div>
+
+                  <div class="col-3">
+                    <div class="form-group">
+                      <label class="form-label required" for="set-ref-prefix">Ref Prefix</label>
+                      <input type="text" id="set-ref-prefix" class="form-control" value="DC-" required>
+                    </div>
+                  </div>
+
+                  <div class="col-3">
+                    <div class="form-group">
+                      <label class="form-label required" for="set-ref-padding">Ref Digit Padding</label>
+                      <input type="number" min="1" max="8" id="set-ref-padding" class="form-control" value="4" required>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-4">
+                    <div class="form-group">
+                      <label class="form-label" for="set-default-unit">Default Qty Unit</label>
+                      <input type="text" id="set-default-unit" class="form-control" value="MT">
+                    </div>
+                  </div>
+
+                  <div class="col-4">
+                    <div class="form-group">
+                      <label class="form-label" for="set-currency-rounding">Currency Rounding</label>
+                      <select id="set-currency-rounding" class="form-control">
+                        <option value="none">Exact 2 Decimals (No Rounding)</option>
+                        <option value="round">Round to Nearest Rupee</option>
+                        <option value="ceil">Round Up (Ceil)</option>
+                        <option value="floor">Round Down (Floor)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="col-4">
+                    <div class="form-group">
+                      <label class="form-label" for="set-receipt-width">Receipt Print Layout</label>
+                      <select id="set-receipt-width" class="form-control">
+                        <option value="58mm">58mm (2-inch Ezo Chota / Mini Thermal)</option>
+                        <option value="80mm">80mm (3-inch Thermal / Ezo Bada)</option>
+                        <option value="A4">A4 Standard Printer (Centered)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="set-terms">Terms & Conditions (Printed at receipt bottom)</label>
+                  <textarea id="set-terms" class="form-control" rows="2"></textarea>
+                </div>
+
+                <div style="margin-top: 24px; display: flex; justify-content: flex-end;">
+                  <button type="submit" class="btn btn-primary btn-lg" id="btn-save-settings">Save Settings</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= Modals ================= -->
+
+  <!-- 1. Print Preview Modal -->
+  <div class="modal-overlay" id="modal-print-preview">
+    <div class="modal-dialog modal-receipt">
+      <div class="modal-header">
+        <h3><span>🖨️</span> Print Preview</h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body" style="background: #f1f5f9; display: flex; justify-content: center; padding: 20px 10px;">
+        <div id="modal-receipt-render" style="width: 100%; max-width: 380px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal>Close</button>
+        <button type="button" class="btn btn-primary" id="btn-modal-print-now">
+          <span>🖨️</span> Print Receipt Now
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. View Challan Details Modal -->
+  <div class="modal-overlay" id="modal-view-challan">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3><span>📑</span> Challan Details: <span id="view-modal-ref"></span></h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body" id="view-modal-body">
+        <!-- Rendered dynamically -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal>Close</button>
+        <button type="button" class="btn btn-primary" id="btn-view-modal-edit">Edit Challan</button>
+        <button type="button" class="btn btn-success" id="btn-view-modal-print">Print Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Add/Edit Party Modal -->
+  <div class="modal-overlay" id="modal-party-form">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="party-modal-title">Add New Party</h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <form id="party-crud-form">
+        <input type="hidden" id="crud-party-id">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label required" for="crud-party-name">Party Name</label>
+            <input type="text" id="crud-party-name" class="form-control" required placeholder="e.g. Kaveri Steels & Infra">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="crud-party-phone">Phone Number</label>
+            <input type="text" id="crud-party-phone" class="form-control" placeholder="e.g. 98421 00001">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="crud-party-address">Address</label>
+            <input type="text" id="crud-party-address" class="form-control" placeholder="Street, City, State">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="crud-party-gstin">GSTIN</label>
+            <input type="text" id="crud-party-gstin" class="form-control" placeholder="e.g. 33AABCK1001A1Z">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Party</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Add/Edit Transporter Modal -->
+  <div class="modal-overlay" id="modal-trans-form">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="trans-modal-title">Add New Transporter</h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <form id="trans-crud-form">
+        <input type="hidden" id="crud-trans-id">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label required" for="crud-trans-name">Transporter Name</label>
+            <input type="text" id="crud-trans-name" class="form-control" required placeholder="e.g. Balaji Roadways">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="crud-trans-contact">Contact Person</label>
+            <input type="text" id="crud-trans-contact" class="form-control" placeholder="e.g. Ramesh Babu">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="crud-trans-phone">Phone Number</label>
+            <input type="text" id="crud-trans-phone" class="form-control" placeholder="e.g. 94432 11111">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Transporter</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. Excel Import Preview Modal -->
+  <div class="modal-overlay" id="modal-import-preview">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3><span>🔍</span> Excel Import Inspection & Validation Report</h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+          <div class="badge badge-paid" style="font-size: 13px; padding: 6px 12px;" id="import-stat-valid">Valid: 0</div>
+          <div class="badge badge-unpaid" style="font-size: 13px; padding: 6px 12px;" id="import-stat-invalid">Errors: 0</div>
+          <div class="badge badge-outgoing" style="font-size: 13px; padding: 6px 12px;" id="import-stat-existing">Existing In DB: 0</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" style="font-weight: 700;">Select Conflict Resolution Strategy:</label>
+          <select id="import-strategy" class="form-control">
+            <option value="skip_duplicates">Skip Existing Reference Numbers (Preserve Existing)</option>
+            <option value="update_existing">Update Existing Records (Overwrite matching Ref No)</option>
+            <option value="generate_new_refs">Assign Fresh Sequential Reference Numbers for All Rows</option>
+          </select>
+        </div>
+
+        <div class="table-responsive" style="max-height: 320px; overflow-y: auto;">
+          <table class="custom-table" style="font-size: 12px;">
+            <thead>
+              <tr>
+                <th>Row</th>
+                <th>Ref No</th>
+                <th>Party</th>
+                <th>Truck</th>
+                <th>Item</th>
+                <th>Net Qty</th>
+                <th>Total (₹)</th>
+                <th>Validation Status</th>
+              </tr>
+            </thead>
+            <tbody id="import-preview-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+        <button type="button" class="btn btn-success" id="btn-execute-import">
+          <span>✔️</span> Commit Import to Database
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Delete Confirmation Modal -->
+  <div class="modal-overlay" id="modal-delete-confirm">
+    <div class="modal-dialog" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 style="color: var(--danger);"><span>🗑️</span> Confirm Deletion</h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 14px; margin-bottom: 12px;">
+          Are you sure you want to delete challan <strong id="delete-challan-ref"></strong>?
+        </p>
+        <p style="font-size: 12.5px; color: var(--danger); background: var(--danger-light); padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--danger-border);">
+          ⚠️ <strong>Permanent Action:</strong> In accordance with audit rules, the reference number will <strong>never</strong> be reused for future challans.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+        <button type="button" class="btn btn-danger" id="btn-confirm-delete">Delete Permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= Designated Print Container (Print CSS Only) ================= -->
+  <div id="printable-receipt-area" class="print-only"></div>
+
+  <!-- ================= Toast Notifications ================= -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- ================= JavaScript Modules ================= -->
+  <script src="js/printPreview.js"></script>
+  <script src="js/challanForm.js"></script>
+  <script src="js/challanList.js"></script>
+  <script src="js/masters.js"></script>
+  <script src="js/excelBackup.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
