@@ -1,23 +1,30 @@
 @echo off
-title Delivery Challan Management System
-echo =========================================================
-echo    Starting Delivery Challan Management System
-echo =========================================================
+setlocal
+title Delivery Challan Management System - Local Server
+color 0A
+
+:: Ensure working directory is the folder where this batch file lives
+cd /d "%~dp0"
+
+echo =======================================================================
+echo              DELIVERY CHALLAN MANAGEMENT SYSTEM (OFFLINE)
+echo =======================================================================
 echo.
 
-:: Check if Node.js is installed
+:: 1. Check if Node.js is installed
 where node >nul 2>nul
 if %errorlevel% neq 0 (
     echo [ERROR] Node.js is not found on your system!
-    echo Please install Node.js from https://nodejs.org/ and try again.
+    echo Please run INSTALL.bat or install Node.js from https://nodejs.org/
+    echo.
     pause
     exit /b 1
 )
 
-:: Check if node_modules exists, if not install
+:: 2. Check if node_modules exists, if not install
 if not exist "node_modules\" (
-    echo Installing dependencies for the first time...
-    call npm install
+    echo First-time launch detected: Installing packages...
+    call npm install --no-audit --no-fund
     if %errorlevel% neq 0 (
         echo [ERROR] npm install failed.
         pause
@@ -25,14 +32,19 @@ if not exist "node_modules\" (
     )
 )
 
-echo Starting local server on http://localhost:3000 ...
-echo Press Ctrl+C in this console window to stop the application.
-echo.
-
-:: Automatically open default browser after 2 seconds
+:: 3. Automatically open default browser after 1.5 seconds
 start "" cmd /c "timeout /t 2 /nobreak >nul & start http://localhost:3000"
 
-:: Start Node.js server
+echo  Application URL: http://localhost:3000
+echo  Database:        %~dp0data\challans.db
+echo.
+echo  -------------------------------------------------------------
+echo  The server is running. You can minimize this window.
+echo  To close the application, simply close this console window.
+echo  -------------------------------------------------------------
+echo.
+
+:: 4. Start Node.js server
 node server.js
 
 pause
