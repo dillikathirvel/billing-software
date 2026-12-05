@@ -117,7 +117,7 @@ function initSchema() {
 
   // Seed default settings if not present
   const defaultSettings = [
-    { key: 'doc_heading', value: 'DELIVERY CHALLAN' },
+    { key: 'doc_heading', value: 'Delivery Challan' },
     { key: 'company_name', value: 'SRI BALAJI TRANSPORT & LOGISTICS' },
     { key: 'company_address', value: '45, Industrial Estate, Salem Road, Tamil Nadu' },
     { key: 'company_phone', value: '+91 98420 12345' },
