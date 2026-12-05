@@ -1,21 +1,135 @@
 /* =========================================================
-   Delivery Challan System - Dedicated Print Stylesheet
+   Delivery Challan System - Receipt Styles
+   Layout matches the client's thermal slip.
+   Receipt styles apply on screen (preview) and on paper.
    ========================================================= */
 
+/* ---------- Receipt card (screen + print) ---------- */
+.print-receipt-card {
+  --rc-fs: 9pt;                  /* base size for 80mm / A4 */
+  width: 68mm;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 4mm 1.5mm 5mm 3.5mm;
+  /* hatched frame like the client's slip ( ////// pattern ) */
+  border: 3px solid #000;
+  border-image: repeating-linear-gradient(45deg, #000 0 1px, transparent 1px 2.5px) 3;
+  background: #fff;
+  color: #000;
+  font-family: 'DejaVu Sans Mono', 'Lucida Console', Consolas, monospace;
+  font-size: var(--rc-fs);
+  line-height: 1.25;
+  page-break-inside: avoid;
+}
+
+.print-receipt-card .rc-serif,
+.print-receipt-card .rc-serif .rc-label,
+.print-receipt-card .rc-serif .rc-value {
+  font-family: 'Courier New', Courier, monospace;
+}
+
+.rc-head {
+  text-align: center;
+  font-size: 0.9em;
+  line-height: 1.6;
+}
+
+.rc-ref-no {
+  font-family: 'DejaVu Sans Mono', 'Lucida Console', Consolas, monospace;
+  font-size: 1.3em;
+  font-weight: 700;
+}
+
+.rc-sep {
+  border-top: 1px dotted #000;
+  margin: 0.2em 0 0.6em 0;
+}
+
+.rc-trip {
+  text-align: center;
+  font-size: 1.25em;
+  margin-bottom: 0.9em;
+}
+
+.rc-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.8em;
+  margin-bottom: 1.15em;
+}
+
+.rc-label {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.rc-value {
+  flex: 1 1 auto;
+  text-align: right;
+  word-break: break-word;
+}
+
+.rc-big .rc-value {
+  font-size: 1.12em;
+  font-weight: 600;
+}
+
+.rc-price-block {
+  margin-top: 1.4em;
+}
+
+.rc-price-block .rc-row {
+  margin-bottom: 0.4em;
+}
+
+.rc-total {
+  font-size: 1.35em;
+  font-weight: 700;
+  margin-bottom: 0;
+}
+
+.rc-pay {
+  margin-top: 1.8em;
+  margin-bottom: 0;
+}
+
+/* ---------- 58mm (2-inch / Ezo Chota) ---------- */
+body.print-mode-58mm .print-receipt-card {
+  --rc-fs: 7pt;
+  width: 46mm;
+  padding: 3mm 1.5mm 3mm 2.5mm;
+}
+
+/* ---------- Paper look in the on-screen preview ---------- */
+#modal-receipt-render {
+  width: 80mm !important;
+  box-sizing: border-box;
+  margin: 0 auto;
+  background: #fff;
+  padding: 8mm 4mm 14mm 4mm;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+}
+
+/* ---------- Screen only ---------- */
 @media screen {
   .print-only {
     display: none !important;
   }
 }
 
+/* ---------- Print only ---------- */
 @media print {
-  /* Hide all interactive app elements */
+  /* margin 0 also removes the browser's title/URL header and footer */
+  @page {
+    margin: 0;
+  }
+
   body, html {
-    background: #ffffff !important;
-    color: #000000 !important;
+    background: #fff !important;
+    color: #000 !important;
     margin: 0 !important;
     padding: 0 !important;
-    font-size: 11pt !important;
     width: 100% !important;
   }
 
@@ -28,7 +142,6 @@
     display: none !important;
   }
 
-  /* Show only the designated printable receipt container */
   #printable-receipt-area {
     display: block !important;
     position: absolute !important;
@@ -36,235 +149,19 @@
     top: 0 !important;
     width: 100% !important;
     margin: 0 !important;
-    padding: 10mm 15mm !important;
+    padding: 10mm 0 !important;   /* A4 */
     box-sizing: border-box !important;
   }
 
-  /* Receipt box layout */
-  .print-receipt-card {
-    border: 1.5px solid #000000 !important;
-    padding: 18px 22px !important;
-    background: #ffffff !important;
-    color: #000000 !important;
-    font-family: 'JetBrains Mono', 'Courier New', Courier, monospace !important;
-    font-size: 10pt !important;
-    line-height: 1.4 !important;
-    position: relative !important;
-    max-width: 480px !important;
-    margin: 0 auto !important;
-    box-sizing: border-box !important;
-    page-break-inside: avoid !important;
-  }
-
-  /* If 58mm (2-inch / Ezo Chota Billing Machine) thermal roll print is active */
-  body.print-mode-58mm #printable-receipt-area {
-    padding: 0 !important;
-  }
-
-  body.print-mode-58mm .print-receipt-card {
-    max-width: 52mm !important;
-    width: 52mm !important;
-    border: 1px solid #000000 !important;
-    padding: 6px 4px !important;
-    font-size: 7.5pt !important;
-    line-height: 1.25 !important;
-  }
-
-  body.print-mode-58mm .print-heading {
-    font-size: 10.5pt !important;
-  }
-
-  body.print-mode-58mm .print-company {
-    font-size: 7pt !important;
-    margin-bottom: 4px !important;
-  }
-
-  body.print-mode-58mm .print-paid-stamp {
-    width: 48px !important;
-    height: 48px !important;
-    font-size: 9pt !important;
-    top: 5px !important;
-    right: 5px !important;
-  }
-
-  body.print-mode-58mm .print-paid-stamp span {
-    font-size: 5.5pt !important;
-  }
-
-  body.print-mode-58mm .print-line {
-    font-size: 7pt !important;
-    margin-bottom: 2px !important;
-  }
-
-  body.print-mode-58mm .print-meta-row {
-    font-size: 7pt !important;
-    padding-bottom: 2px !important;
-    margin-bottom: 4px !important;
-  }
-
-  body.print-mode-58mm .print-challan-type-badge {
-    font-size: 7.5pt !important;
-    margin-bottom: 4px !important;
-  }
-
-  body.print-mode-58mm .print-total-row {
-    font-size: 9pt !important;
-    padding: 3px 0 !important;
-    margin: 4px 0 !important;
-  }
-
-  body.print-mode-58mm .print-signatures {
-    margin-top: 18px !important;
-  }
-
-  body.print-mode-58mm .print-sign-box {
-    font-size: 6pt !important;
-    min-width: 65px !important;
-    padding-top: 2px !important;
-  }
-
-  body.print-mode-58mm .print-terms {
-    font-size: 5.5pt !important;
-    margin-top: 8px !important;
-  }
-
-  /* If 80mm thermal roll print is active */
+  /* Thermal rolls: card starts at the top-left of the roll */
+  body.print-mode-58mm #printable-receipt-area,
   body.print-mode-80mm #printable-receipt-area {
-    padding: 0 !important;
+    /* blank paper around the frame: top, sides, bottom (before tear) */
+    padding: 8mm 0 14mm 0 !important;
   }
 
-  body.print-mode-80mm .print-receipt-card {
-    max-width: 76mm !important;
-    width: 76mm !important;
-    border: 1px solid #000000 !important;
-    padding: 10px 8px !important;
-    font-size: 8.5pt !important;
-  }
-
-  /* Authentic Rubber Stamp for Paid */
-  .print-paid-stamp {
-    position: absolute !important;
-    top: 15px !important;
-    right: 18px !important;
-    width: 70px !important;
-    height: 70px !important;
-    border: 2.5px solid #c92a2a !important;
-    border-radius: 50% !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    color: #c92a2a !important;
-    font-weight: 900 !important;
-    font-size: 13pt !important;
-    letter-spacing: 1px !important;
-    transform: rotate(-14deg) !important;
-    text-align: center !important;
-    line-height: 1.1 !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
-
-  .print-paid-stamp span {
-    font-size: 7.5pt !important;
-    letter-spacing: 0.5px !important;
-  }
-
-  .print-heading {
-    text-align: center !important;
-    font-size: 14pt !important;
-    font-weight: 800 !important;
-    letter-spacing: 1.5px !important;
-    text-transform: uppercase !important;
-    margin-bottom: 2px !important;
-  }
-
-  .print-company {
-    text-align: center !important;
-    font-size: 9.5pt !important;
-    margin-bottom: 6px !important;
-  }
-
-  .print-meta-row {
-    display: flex !important;
-    justify-content: space-between !important;
-    font-size: 9.5pt !important;
-    font-weight: 600 !important;
-    border-bottom: 1px dashed #000000 !important;
-    padding-bottom: 4px !important;
-    margin-bottom: 8px !important;
-  }
-
-  .print-challan-type-badge {
-    text-align: center !important;
-    font-size: 10pt !important;
-    font-weight: 700 !important;
-    text-transform: uppercase !important;
-    margin-bottom: 6px !important;
-    letter-spacing: 1px !important;
-  }
-
-  .print-line {
-    display: flex !important;
-    justify-content: space-between !important;
-    margin-bottom: 3px !important;
-    font-size: 9.5pt !important;
-  }
-
-  .print-label {
-    text-align: left !important;
-    font-weight: 600 !important;
-    color: #000000 !important;
-  }
-
-  .print-value {
-    text-align: right !important;
-    font-weight: 700 !important;
-    color: #000000 !important;
-  }
-
-  .print-divider {
-    border-top: 1px dashed #000000 !important;
-    margin: 6px 0 !important;
-  }
-
-  .print-divider-double {
-    border-top: 2px solid #000000 !important;
-    margin: 8px 0 !important;
-  }
-
-  .print-total-row {
-    display: flex !important;
-    justify-content: space-between !important;
-    font-size: 12pt !important;
-    font-weight: 800 !important;
-    border-top: 1px dashed #000000 !important;
-    border-bottom: 1px dashed #000000 !important;
-    padding: 5px 0 !important;
-    margin: 6px 0 !important;
-  }
-
-  .print-signatures {
-    display: flex !important;
-    justify-content: space-between !important;
-    margin-top: 35px !important;
-    padding-top: 5px !important;
-  }
-
-  .print-sign-box {
-    text-align: center !important;
-    font-size: 8.5pt !important;
-    font-weight: 600 !important;
-    border-top: 1px dotted #000000 !important;
-    min-width: 120px !important;
-    padding-top: 3px !important;
-  }
-
-  .print-terms {
-    text-align: center !important;
-    font-size: 7.5pt !important;
-    margin-top: 15px !important;
-    color: #333333 !important;
-    line-height: 1.2 !important;
+  .print-receipt-card {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }
